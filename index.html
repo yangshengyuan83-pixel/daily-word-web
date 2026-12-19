@@ -731,7 +731,7 @@
                     <option value="牧者">牧者</option>
                     <option value="牧夫">牧夫</option>
                     <option value="牧女">牧女</option>
-                    <option value="职司">职司</option>
+                    <option value="职司">执事</option>
                     <option value="师母">师母</option>
                     <option value="牧师">牧师</option>
                 </select>
@@ -786,7 +786,7 @@
                 <button onclick="selectRole('仆人')" class="py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-slate-500/50 hover:text-white text-slate-600 text-sm font-bold transition-all shadow-sm">仆人</button>
                 <button onclick="selectRole('牧者')" class="py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-green-500/50 hover:text-green-400 text-slate-600 text-sm font-bold transition-all shadow-sm">牧者</button>
                 <button onclick="selectRole('牧夫')" class="py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-emerald-500/50 hover:text-emerald-400 text-slate-600 text-sm font-bold transition-all shadow-sm">牧夫</button>
-                <button onclick="selectRole('职司')" class="py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-blue-500/50 hover:text-blue-400 text-slate-600 text-sm font-bold transition-all shadow-sm">职司</button>
+                <button onclick="selectRole('职司')" class="py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-blue-500/50 hover:text-blue-400 text-slate-600 text-sm font-bold transition-all shadow-sm">执事</button>
                 <button onclick="selectRole('牧师')" class="py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-purple-500/50 hover:text-purple-400 text-slate-600 text-sm font-bold transition-all shadow-sm">牧师</button>
                 <button onclick="selectRole('师母')" class="py-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:border-pink-500/50 hover:text-pink-400 text-slate-600 text-sm font-bold transition-all shadow-sm col-span-2">师母</button>
             </div>
@@ -1854,7 +1854,8 @@
         //    新来的人打开单子，第一眼看到属于他的那一项，不用往下翻过一串职称。
         const ROLE_CHOICES = ['VIP', '仆人', '职司', '牧女', '牧夫', '牧者', '师母', '牧师', 'none'];
         // 'none' 显示成「没有职分」（2026-10-22 Yuan 要的选项）
-        function roleShown(r) { return r === 'none' ? '没有职分' : r; }
+        // 2026-11-20：库里存的还是「职司」，显示成教会通用的「执事」（App 同步改了）
+        function roleShown(r) { return r === 'none' ? '没有职分' : (r === '职司' ? '执事' : r); }
 
         // 职分还能不能自己改
         function canSetOwnRole() {
@@ -3412,7 +3413,7 @@
         function memberLabelHtml(m) {
             const 是我 = m && m.id === currentUserId();
             if (!是我 || !canSetOwnRole()) return escapeHtml(memberLabel(m));
-            const r = (!m.role || m.role === 'none') ? '选职分' : m.role;
+            const r = (!m.role || m.role === 'none') ? '选职分' : roleShown(m.role);
             return '<span onclick="event.stopPropagation(); openMyRolePicker()" '
                  + 'class="underline decoration-dotted underline-offset-2 cursor-pointer hover:text-black">'
                  + escapeHtml(r) + '</span> ' + escapeHtml(memberName(m))
@@ -3436,7 +3437,7 @@
 
         function memberLabel(m) {
             const r = m && m.role;
-            const shown = (!r || r === 'none') ? '' : r + ' ';
+            const shown = (!r || r === 'none') ? '' : roleShown(r) + ' ';
             // 2026-10-09 Yuan：管理员要有一个大家都看得到的标记
             return shown + memberName(m) + (m && m.is_admin ? '（建造师）' : '');
         }
@@ -4589,7 +4590,7 @@
         }
 
         function sgWho(c, task) {
-            const r = (c.role && c.role !== 'none') ? c.role + ' ' : '';
+            const r = (c.role && c.role !== 'none') ? roleShown(c.role) + ' ' : '';
             return r + memberName({ real_name: c.name }) + (c.is_admin ? '（建造师）' : '')
                  + (String(c.user_id) === String(task.user_id) ? ' · 提建议的人' : '');
         }
